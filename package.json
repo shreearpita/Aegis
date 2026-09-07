@@ -1,16 +1,38 @@
 {
   "name": "aegis",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "description": "Privacy-Preserving lightweight AI Browser Agent with On-Device Visualperception",
+  "private": true,
+  "main": "server/server.js",
+
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "server": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "start": "node server/server.js",
+    "test": "echo \"No tests configured yet\""
   },
-  "keywords": [],
-  "author": "",
+
+  "keywords": [
+    "browser-extension",
+    "ai-agent",
+    "privacy",
+    "computer-vision",
+    "lightweight"
+  ],
+
+  "author": "ALT F4",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "module",
+  "dependencies": {
+    "axios": "^1.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.0.0",
+    "onnxruntime-web": "^1.0.0",
+    "tesseract.js": "^5.0.0",
+    "zod": "^3.0.0"
+  },
+
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
 }
