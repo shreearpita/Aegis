@@ -34,6 +34,21 @@ async function handleAgentStart(task){
     title: tab.title
   });
 
+  let pageContext = null;
+
+  try{
+    const response = await chrome.tabs.sendMessage(tab.id, {
+      type: "EXTRACT_PAGE_CONTEXT"
+    });
+
+    if(response && response.success){
+      pageContext = response.data;
+      console.log("Page Context extracted:", pageContext);
+    }
+  } catch(err){
+    console.warn("Could not reach content script on this tab:", err.message);
+  }
+
   await chrome.storage.session.set({
     agentState: {
         taskId: crypto.randomUUID(),
@@ -43,13 +58,15 @@ async function handleAgentStart(task){
         title: tab.title,
         step:0,
         status: "running",
-        history: []
+        history: [],
+        pageContext
     }
   });
 
   return{
     success: true,
     tabId: tab.id,
+    elementFound: pageContext ? pageContext.elements.length : 0,
     message: "AEGIS Agent started"
   };
 
