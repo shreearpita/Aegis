@@ -3,7 +3,7 @@ import {
   getImageDimensions,
 } 
 from "../perception/screenshot.js";
-import { detectDomPii } from "../privacy/dom-pii.js";
+import { detectDomPii } from "../privacy/dom_pii.js";
 
 console.log("Aegis Service Worker Started");
 
