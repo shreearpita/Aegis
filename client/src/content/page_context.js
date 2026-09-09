@@ -54,9 +54,13 @@ function extractPageContext() {
     });
   });
 
-  return {
+    return {
     title: document.title,
     url: window.location.href,
+    viewport: {
+      width: window.innerWidth,
+      height: window.innerHeight
+    },
     elements
   };
 }

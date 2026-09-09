@@ -4,6 +4,8 @@ import {
 } 
 from "../perception/screenshot.js";
 import { detectDomPii } from "../privacy/dom_pii.js";
+import { redactScreenshot } from "../privacy/redactor.js";
+
 
 console.log("Aegis Service Worker Started");
 
@@ -63,6 +65,8 @@ async function handleAgentStart(task) {
   }
 
   let screenshotInfo = null;
+  let sanitizedScreenshot = null;
+
   try {
     const capture = await captureScreenshot(tab.windowId);
     if (capture.success) {
@@ -73,6 +77,22 @@ async function handleAgentStart(task) {
         sizeKB: Math.round(capture.dataUrl.length / 1024),
       };
       console.log("Screenshot captured:", screenshotInfo);
+
+      const redaction = await redactScreenshot(
+        capture.dataUrl,
+        piiDetections,
+        pageContext ? pageContext.viewport : null
+      );
+
+      if(redaction.success){
+        sanitizedScreenshot = {
+          dataUrl: redaction.dataUrl,
+          redactedCount: redaction.redactedCount
+        };
+        console.log("Screenshot redacted, boxes drawn:", redaction.redactedCount);
+      } else {
+        console.warn("Redaction failed:", redaction.error);
+      }
     } else {
       console.warn("Screenshot capture failed:", capture.error);
     }
@@ -93,6 +113,7 @@ async function handleAgentStart(task) {
       pageContext,
       piiDetections,
       screenshotInfo,
+      sanitizedScreenshot,
     },
   });
 
@@ -102,6 +123,7 @@ async function handleAgentStart(task) {
     elementFound: pageContext ? pageContext.elements.length : 0,
     piiFound: piiDetections.length,
     screenshotInfo,
+    sanitizedScreenshot,
     message: "AEGIS Agent started"
    };
 }
