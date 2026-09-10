@@ -1,11 +1,10 @@
 import {
   captureScreenshot,
   getImageDimensions,
-} 
-from "../perception/screenshot.js";
+}from "../perception/screenshot.js";
 import { detectDomPii } from "../privacy/dom_pii.js";
 import { redactScreenshot } from "../privacy/redactor.js";
-
+import { detectTextPii } from "../privacy/text_pii.js";
 
 console.log("Aegis Service Worker Started");
 
@@ -66,6 +65,8 @@ async function handleAgentStart(task) {
 
   let screenshotInfo = null;
   let sanitizedScreenshot = null;
+  let ocrDetections = [];
+  let allDetections = [];
 
   try {
     const capture = await captureScreenshot(tab.windowId);
@@ -78,16 +79,22 @@ async function handleAgentStart(task) {
       };
       console.log("Screenshot captured:", screenshotInfo);
 
+      const ocrResult = await detectTextPii(capture.dataUrl);
+      ocrDetections = ocrResult.success ? ocrResult.detections : [];
+      console.log("OCR PII detected:", ocrDetections);
+
+      allDetections = [...piiDetections, ...ocrDetections];
+
       const redaction = await redactScreenshot(
         capture.dataUrl,
-        piiDetections,
+        allDetections,
         pageContext ? pageContext.viewport : null
       );
 
-      if(redaction.success){
+      if (redaction.success) {
         sanitizedScreenshot = {
           dataUrl: redaction.dataUrl,
-          redactedCount: redaction.redactedCount
+          redactedCount: redaction.redactedCount,
         };
         console.log("Screenshot redacted, boxes drawn:", redaction.redactedCount);
       } else {
@@ -112,18 +119,22 @@ async function handleAgentStart(task) {
       history: [],
       pageContext,
       piiDetections,
+      ocrDetections,
+      allDetections,
       screenshotInfo,
       sanitizedScreenshot,
     },
   });
-
+  
   return {
     success: true,
     tabId: tab.id,
     elementFound: pageContext ? pageContext.elements.length : 0,
     piiFound: piiDetections.length,
+    ocrFound: ocrDetections.length,
+    allFound: allDetections.length,
     screenshotInfo,
     sanitizedScreenshot,
     message: "AEGIS Agent started"
-   };
-}
+  };
+ }
