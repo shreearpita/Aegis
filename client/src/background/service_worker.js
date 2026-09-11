@@ -5,6 +5,7 @@ import {
 import { detectDomPii } from "../privacy/dom_pii.js";
 import { redactScreenshot } from "../privacy/redactor.js";
 import { detectTextPii } from "../privacy/text_pii.js";
+import { mergeDetections } from "../privacy/region_mapping.js";
 
 console.log("Aegis Service Worker Started");
 
@@ -88,13 +89,15 @@ async function handleAgentStart(task) {
 }
       console.log("OCR PII detected:", ocrDetections);
 
-      allDetections = [...piiDetections, ...ocrDetections];
+      allDetections = mergeDetections({
+      domDetections: piiDetections,
+      ocrDetections,
+      visualDetections: [],
+      viewport: pageContext ? pageContext.viewport : null,
+      screenshotDims: dims
+    });
 
-      const redaction = await redactScreenshot(
-        capture.dataUrl,
-        allDetections,
-        pageContext ? pageContext.viewport : null
-      );
+      const redaction = await redactScreenshot(capture.dataUrl, allDetections);
 
       if (redaction.success) {
         sanitizedScreenshot = {

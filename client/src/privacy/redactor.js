@@ -19,9 +19,7 @@ export async function redactScreenshot(dataUrl, detections, viewport) {
 
       detections.forEach((d) => {
       const [x, y, width, height] = d.bbox;
-      const sx = d.source === "dom" ? scaleX : 1;
-      const sy = d.source === "dom" ? scaleY : 1;
-      ctx.fillRect(x * sx, y * sy, width * sx, height * sy);
+      ctx.fillRect(x, y, width, height);
     });
 
     bitmap.close();
