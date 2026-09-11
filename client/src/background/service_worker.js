@@ -80,7 +80,12 @@ async function handleAgentStart(task) {
       console.log("Screenshot captured:", screenshotInfo);
 
       const ocrResult = await detectTextPii(capture.dataUrl);
-      ocrDetections = ocrResult.success ? ocrResult.detections : [];
+      if (ocrResult.success) {
+        ocrDetections = ocrResult.detections;
+      } else {
+         console.error("OCR failed internally:", ocrResult.error);
+         ocrDetections = [];
+}
       console.log("OCR PII detected:", ocrDetections);
 
       allDetections = [...piiDetections, ...ocrDetections];
