@@ -41,11 +41,11 @@
     }
   ],
 
-  "web_accessible_resources":[
-    {
-      "resources": ["src/lib/tesseract/*"],
-      "matches": ["<all_urls>"]
-    }
+ "web_accessible_resources": [
+   {
+    "resources": ["src/lib/tesseract/*", "src/lib/onnx/*", "src/lib/yolo/*"],
+    "matches": ["<all_urls>"]
+   }
   ],
 
   "content_security_policy": {

@@ -6,6 +6,23 @@ import { mergeDetections } from "../privacy/region_mapping.js";
 import { buildContext } from "./context_fusion.js";
 import { initState, appendHistory } from "./memory.js";
 
+const SERVER_URL = "http://localhost:3000/api/agent";
+
+async function sendContextToServer(context) {
+  try {
+    const response = await fetch(SERVER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(context)
+    });
+
+    return await response.json();
+  } catch (error) {
+    console.error("Failed to reach server:", error.message);
+    return { success: false, error: error.message };
+  }
+}
+
 async function extractPageContext(tabId) {
   try {
     const response = await chrome.tabs.sendMessage(tabId, {
@@ -76,13 +93,21 @@ export async function runObservationCycle(task) {
 
   console.log("Sanitized context built:", context);
 
-  await appendHistory({ action: "OBSERVE", result: "success" });
+  console.log("Sending context to server...");
+  const agentResponse = await sendContextToServer(context);
+  console.log("Agent response:", agentResponse);
+
+  await appendHistory({
+    action: agentResponse.success ? agentResponse.action : { type: "ERROR" },
+    result: agentResponse.success ? "success" : "failed"
+  });
 
   return {
     success: true,
     tabId: tab.id,
     elementFound: pageContext ? pageContext.elements.length : 0,
     piiFound: allDetections.length,
-    context
+    context,
+    agentResponse
   };
 }
