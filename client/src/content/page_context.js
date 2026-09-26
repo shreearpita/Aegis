@@ -20,24 +20,34 @@ function getBbox(el) {
   };
 }
 
+function ensureElementId(el, fallbackId) {
+  if (!el.id) {
+    el.id = fallbackId;
+  }
+  return el.id;
+}
+
 function extractPageContext() {
   const elements = [];
   let counter = 0;
 
   document.querySelectorAll("input, textarea").forEach((el) => {
+    const id = ensureElementId(el, `aegis_el_${counter++}`);
     elements.push({
-      id: el.id || `element_${counter++}`,
+      id,
       type: el.tagName === "TEXTAREA" ? "textarea" : (el.type || "text"),
       label: getLabelText(el),
       placeholder: el.placeholder || "",
       name: el.name || "",
+      hasValue: el.value.trim().length > 0,
       bbox: getBbox(el)
     });
   });
 
   document.querySelectorAll("select").forEach((el) => {
+    const id = ensureElementId(el, `aegis_el_${counter++}`);
     elements.push({
-      id: el.id || `element_${counter++}`,
+      id,
       type: "select",
       label: getLabelText(el),
       options: Array.from(el.options).map((o) => o.text),
@@ -46,15 +56,16 @@ function extractPageContext() {
   });
 
   document.querySelectorAll("button, input[type=submit], input[type=button]").forEach((el) => {
+    const id = ensureElementId(el, `aegis_el_${counter++}`);
     elements.push({
-      id: el.id || `element_${counter++}`,
+      id,
       type: "button",
       label: (el.innerText || el.value || "").trim(),
       bbox: getBbox(el)
     });
   });
 
-    return {
+  return {
     title: document.title,
     url: window.location.href,
     viewport: {
