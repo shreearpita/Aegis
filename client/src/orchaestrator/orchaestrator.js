@@ -6,6 +6,7 @@ import { mergeDetections } from "../privacy/region_mapping.js";
 import { buildContext } from "./context_fusion.js";
 import { initState, appendHistory } from "./memory.js";
 import { resolveLocalValue } from "./local_profile.js";
+import { detectVisualPii } from "../privacy/visual_pii.js";
 
 const SERVER_URL = "http://localhost:3000/api/agent";
 
@@ -75,6 +76,7 @@ export async function runObservationCycle(task) {
   let sanitizedScreenshotDataUrl = null;
   let allDetections = [];
   let ocrDetections = [];
+  let visualDetections = [];
   let redactedCount = 0;
 
   const t2 = performance.now();
@@ -90,10 +92,19 @@ export async function runObservationCycle(task) {
     timings.ocrDetection = performance.now() - t3;
     console.log("OCR PII detected:", ocrDetections);
 
+    const t3b = performance.now();
+    const visualResult = await detectVisualPii(capture.dataUrl);
+    visualDetections = visualResult.success ? visualResult.detections : [];
+    timings.visualDetection = performance.now() - t3b;
+    if (!visualResult.success) {
+      console.warn("Visual detection failed:", visualResult.error);
+    }
+    console.log("Visual PII detected:", visualDetections, visualResult.debug);
+
     allDetections = mergeDetections({
       domDetections,
       ocrDetections,
-      visualDetections: [],
+      visualDetections,
       viewport: pageContext ? pageContext.viewport : null,
       screenshotDims: dims
     });
@@ -127,6 +138,7 @@ export async function runObservationCycle(task) {
     step: state.step
   });
   console.log("Sanitized context built:", context);
+  await chrome.storage.session.set({ lastSanitizedScreenshot: sanitizedScreenshotDataUrl });
 
   const t5 = performance.now();
   const agentResponse = await sendContextToServer(context);
@@ -156,6 +168,7 @@ export async function runObservationCycle(task) {
       ocrHits: ocrDetections.length,
       mergedTotal: allDetections.length
     },
+    visualHits: visualDetections.length,
     redactionBoxesDrawn: redactedCount,
     agentDecision: agentResponse.success ? agentResponse.action : null,
     executionSuccess: executionResult.success,
@@ -168,7 +181,8 @@ export async function runObservationCycle(task) {
       serverReasoning: Math.round(timings.serverReasoning),
       actionExecution: Math.round(timings.actionExecution),
       total: Math.round(timings.total)
-    }
+    },
+    visualDetection: Math.round(timings.visualDetection || 0)
   };
 
   console.log("=== AEGIS RUN SUMMARY ===", summary);

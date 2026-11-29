@@ -6,6 +6,13 @@
 <body>
   <h2>Aegis Test Form</h2>
 
+  <img
+    src="face.jpg"
+    alt="Profile photo preview"
+    width="280"
+    style="position: absolute; top: 120px; right: 40px;"
+  />
+
   <form id="signup">
     <label for="fullname">Full Name</label>
     <input id="fullname" type="text" placeholder="Enter your name" />
@@ -24,6 +31,11 @@
 
     <button type="submit">Register</button>
   </form>
+
+  <p>
+    <label for="photo">Profile photo</label>
+    <input id="photo" type="file" accept="face.jpg" />
+  </p>
 
   <hr />
 

@@ -50,3 +50,4 @@ async function blobToDataUrl(blob) {
   const base64 = btoa(binary);
   return `data:${blob.type};base64,${base64}`;
 }
+

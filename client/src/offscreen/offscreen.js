@@ -9,9 +9,17 @@ const TOKEN_REGEX = /^[A-Za-z0-9_-]{20,}$/;
 function classify(word) {
   if (!word) return null;
   if (EMAIL_REGEX.test(word)) return "email";
-  if (TOKEN_REGEX.test(word)) return "token";
-  if (ACCOUNT_REGEX.test(word)) return "account_number";
+
+  const cleaned = word.replace(/[^A-Za-z0-9_-]/g, "");
+
+  if (TOKEN_REGEX.test(cleaned)) return "token";
+  if (ACCOUNT_REGEX.test(cleaned)) return "account_number";
   if (PHONE_REGEX.test(word) && word.replace(/\D/g, "").length >= 7) return "phone";
+
+  const hasLetter = /[A-Za-z]/.test(cleaned);
+  const hasDigit = /\d/.test(cleaned);
+  if (cleaned.length >= 8 && hasLetter && hasDigit) return "token";
+
   return null;
 }
 
@@ -61,6 +69,24 @@ async function runOcr(dataUrl) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "RUN_OCR") {
     runOcr(message.dataUrl).then(sendResponse);
+    return true;
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "RUN_YOLO_PROBE") {
+    import("../perception/vision.js")
+      .then((m) => m.probeModel())
+      .then(sendResponse)
+      .catch((error) => sendResponse({ success: false, error: error.message }));
+    return true;
+  }
+
+  if (message.type === "RUN_YOLO") {
+    import("../perception/vision.js")
+      .then((m) => m.detectFaces(message.dataUrl))
+      .then(sendResponse)
+      .catch((error) => sendResponse({ success: false, error: error.message, detections: [] }));
     return true;
   }
 });
