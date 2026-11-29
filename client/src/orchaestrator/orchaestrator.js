@@ -1,7 +1,7 @@
 import { captureScreenshot, getImageDimensions } from "../perception/screenshot.js";
 import { detectDomPii } from "../privacy/dom_pii.js";
 import { detectTextPii } from "../privacy/text_pii.js";
-import { redactScreenshot } from "../privacy/redactor.js";
+import { redactScreenshot, downscaleDataUrl } from "../privacy/redactor.js";
 import { mergeDetections } from "../privacy/region_mapping.js";
 import { buildContext } from "./context_fusion.js";
 import { initState, appendHistory } from "./memory.js";
@@ -9,6 +9,7 @@ import { resolveLocalValue } from "./local_profile.js";
 import { detectVisualPii } from "../privacy/visual_pii.js";
 
 const SERVER_URL = "http://localhost:3000/api/agent";
+const MODEL_IMAGE_MAX_WIDTH = 1024;
 
 async function sendContextToServer(context) {
   try {
@@ -114,7 +115,7 @@ export async function runObservationCycle(task) {
     timings.redaction = performance.now() - t4;
 
     if (redaction.success) {
-      sanitizedScreenshotDataUrl = redaction.dataUrl;
+      sanitizedScreenshotDataUrl = await downscaleDataUrl(redaction.dataUrl, MODEL_IMAGE_MAX_WIDTH);
       redactedCount = redaction.redactedCount;
       console.log("Screenshot redacted, boxes drawn:", redactedCount);
     } else {

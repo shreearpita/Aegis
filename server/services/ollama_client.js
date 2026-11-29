@@ -19,7 +19,7 @@ export async function askOllama({ systemPrompt, userText, screenshotBase64 }) {
 
   const response = await axios.post(
     OLLAMA_URL,
-    { model: MODEL_NAME, messages, stream: false, format: "json" },
+    { model: MODEL_NAME, messages, stream: false, format: "json", keep_alive:"30m", options: { temperature: 0, num_predict: 200 } },
     { timeout: 180000 }
   );
 

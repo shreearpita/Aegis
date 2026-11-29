@@ -51,3 +51,20 @@ async function blobToDataUrl(blob) {
   return `data:${blob.type};base64,${base64}`;
 }
 
+export async function downscaleDataUrl(dataUrl, maxWidth = 1024) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const bitmap = await createImageBitmap(blob);
+
+  if (bitmap.width <= maxWidth) {
+    bitmap.close();
+    return dataUrl;
+  }
+
+  const scale = maxWidth / bitmap.width;
+  const canvas = new OffscreenCanvas(maxWidth, Math.round(bitmap.height * scale));
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  const out = await canvas.convertToBlob({ type: "image/png" });
+  return blobToDataUrl(out);
+}
