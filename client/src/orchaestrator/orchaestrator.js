@@ -167,9 +167,10 @@ export async function runObservationCycle(task) {
     piiDetection: {
       domHits: domDetections.length,
       ocrHits: ocrDetections.length,
-      mergedTotal: allDetections.length
+      mergedTotal: allDetections.length,
+      visualHits: visualDetections.length,
     },
-    visualHits: visualDetections.length,
+    
     redactionBoxesDrawn: redactedCount,
     agentDecision: agentResponse.success ? agentResponse.action : null,
     executionSuccess: executionResult.success,
@@ -181,9 +182,10 @@ export async function runObservationCycle(task) {
       redaction: Math.round(timings.redaction || 0),
       serverReasoning: Math.round(timings.serverReasoning),
       actionExecution: Math.round(timings.actionExecution),
+      visualDetection: Math.round(timings.visualDetection || 0),
       total: Math.round(timings.total)
     },
-    visualDetection: Math.round(timings.visualDetection || 0)
+    
   };
 
   console.log("=== AEGIS RUN SUMMARY ===", summary);
