@@ -1,5 +1,4 @@
 # Aegis
- [SIH'26 - ISRO Problem Statement (26171)](https://www.sih.gov.in/sih2026PS)
 
 # 🛡️ AEGIS
 ### Privacy-Preserving Agentic AI for Browser Automation
