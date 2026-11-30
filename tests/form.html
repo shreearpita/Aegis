@@ -1,10 +1,183 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Aegis Test Form</title>
+  <style>
+    :root {
+      --navy: #1b3a6b;
+      --navy-dark: #12284a;
+      --saffron: #e8892b;
+      --green: #1f7a3d;
+      --ink: #1c2430;
+      --muted: #5a6575;
+      --line: #c9d1dc;
+      --paper: #ffffff;
+      --bg: #eef2f7;
+      --focus: #0b5cd5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    /* Tricolor strip */
+    .strip {
+      height: 6px;
+      background: linear-gradient(to right,
+        var(--saffron) 0 33.33%,
+        #ffffff 33.33% 66.66%,
+        var(--green) 66.66% 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Header band */
+    .site-header {
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 4px solid var(--navy-dark);
+    }
+    .site-header .inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px 24px;
+    }
+    .site-header h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    /* Page body */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+      padding-right: 340px; /* room for the photo preview, which keeps its original position */
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--navy);
+      margin-bottom: 24px;
+    }
+    .panel-body { padding: 24px 28px; }
+
+    /* Form */
+    form#signup {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      max-width: 520px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      color: var(--navy-dark);
+      margin-top: 10px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #8793a5;
+      border-radius: 2px;
+    }
+    input::placeholder { color: #7a8596; }
+    input:focus, select:focus, button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    button[type="submit"] {
+      justify-self: start;
+      margin-top: 18px;
+      padding: 11px 32px;
+      font: inherit;
+      font-weight: 600;
+      color: #fff;
+      background: var(--navy);
+      border: 1px solid var(--navy-dark);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background: var(--navy-dark); }
+
+    /* Upload row */
+    .upload { max-width: 520px; margin: 0; }
+    .upload label { margin-top: 0; margin-bottom: 6px; }
+    input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      font: inherit;
+      background: #f7f9fc;
+      border: 1px dashed #8793a5;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 0;
+    }
+
+    /* Confirmation block */
+    .confirmation h3 {
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--navy-dark);
+      border-bottom: 2px solid var(--saffron);
+      display: inline-block;
+    }
+    .confirmation p { margin: 6px 0; }
+    .confirmation p:nth-of-type(n+2) {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    /* Photo preview keeps its original inline position, softened with a frame */
+    img {
+      border: 1px solid var(--line);
+      padding: 6px;
+      background: #fff;
+    }
+
+    @media (max-width: 900px) {
+      main { padding-right: 24px; }
+      img {
+        position: static !important;
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 16px auto 0;
+      }
+    }
+  </style>
 </head>
 <body>
-  <h2>Aegis Test Form</h2>
+  <div class="strip"></div>
+
+  <header class="site-header">
+    <div class="inner">
+      <h2>Aegis Test Form</h2>
+    </div>
+  </header>
 
   <img
     src="face.jpg"
@@ -13,37 +186,49 @@
     style="position: absolute; top: 120px; right: 40px;"
   />
 
-  <form id="signup">
-    <label for="fullname">Full Name</label>
-    <input id="fullname" type="text" placeholder="Enter your name" />
+  <main>
+    <section class="panel">
+      <div class="panel-body">
+        <form id="signup">
+          <label for="fullname">Full Name</label>
+          <input id="fullname" type="text" placeholder="Enter your name" />
 
-    <label for="email">Email</label>
-    <input id="email" type="email" placeholder="Enter your email" />
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="Enter your email" />
 
-    <label for="password">Password</label>
-    <input id="password" type="password" />
+          <label for="password">Password</label>
+          <input id="password" type="password" />
 
-    <label for="country">Country</label>
-    <select id="country">
-      <option>India</option>
-      <option>USA</option>
-    </select>
+          <label for="country">Country</label>
+          <select id="country">
+            <option>India</option>
+            <option>USA</option>
+          </select>
 
-    <button type="submit">Register</button>
-  </form>
+          <button type="submit">Register</button>
+        </form>
+      </div>
 
-  <p>
-    <label for="photo">Profile photo</label>
-    <input id="photo" type="file" accept="face.jpg" />
-  </p>
+      <hr />
 
-  <hr />
+      <div class="panel-body">
+        <p class="upload">
+          <label for="photo">Profile photo</label>
+          <input id="photo" type="file" accept="face.jpg" />
+        </p>
+      </div>
+    </section>
 
-  <h3>Order Confirmation</h3>
-  <p>Thank you for your purchase. A confirmation has been sent to:</p>
-  <p>support.contact@example.com</p>
-  <p>You can reach our helpline at 9876543210 for any queries.</p>
-  <p>Your account reference number: 400123456789</p>
-  <p>Session token: aXk29fLmQz81vNpRtWs4</p>
+    <section class="panel confirmation">
+      <div class="panel-body">
+        <h3>Order Confirmation</h3>
+        <p>Thank you for your purchase. A confirmation has been sent to:</p>
+        <p>support.contact@example.com</p>
+        <p>You can reach our helpline at 9876543210 for any queries.</p>
+        <p>Your account reference number: 400123456789</p>
+        <p>Session token: aXk29fLmQz81vNpRtWs4</p>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
